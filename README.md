@@ -101,7 +101,7 @@ Logs will be posted inside that thread.
 This package works natively with **Bun**.
 
 ```bash
-bun run index.ts
+bun run src/index.ts
 ```
 
 No special configuration required.

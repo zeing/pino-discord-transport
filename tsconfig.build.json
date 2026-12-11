@@ -2,6 +2,7 @@
   "compilerOptions": {
     "declaration": true,
     "declarationDir": "dist",
+    "rootDir": "src",
     "emitDeclarationOnly": true,
     "noEmit": false,
     "lib": ["ESNext"],
@@ -12,5 +13,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["index.ts"]
+  "include": ["src/index.ts"]
 }

@@ -7,6 +7,6 @@ describe("pino-discord-transport", () => {
   });
 
   it("throws without webhookURL", () => {
-    expect(() => discordTransport({})).toThrow("webhookURL is missing");
+    expect(() => discordTransport({ webhookURL: "" })).toThrow("webhookURL is missing");
   });
 });
