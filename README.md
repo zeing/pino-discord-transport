@@ -113,7 +113,7 @@ No special configuration required.
 - **npm / yarn / pnpm**: Can be installed via any major package manager
 - **Pino v7+**: Requires Pino version 7 or higher
 
-
 Tested with:
+
 - Bun v1.0+
 - Node.js v18, v20

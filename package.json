@@ -3,48 +3,60 @@
   "version": "1.0.13",
   "description": "A transport for Pino that sends logs to a Discord channel via webhook.",
   "keywords": [
-    "pino",
     "discord",
+    "logging",
+    "pino",
     "transport",
-    "webhook",
-    "logging"
+    "webhook"
   ],
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+  "homepage": "https://github.com/zeing/pino-discord-transport#readme",
+  "bugs": {
+    "url": "https://github.com/zeing/pino-discord-transport/issues"
+  },
+  "license": "MIT",
+  "author": "Zeing",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zeing/pino-discord-transport"
   },
   "files": [
     "dist"
   ],
   "type": "module",
-  "devDependencies": {
-    "@types/bun": "^1.3.10"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
-  },
-  "dependencies": {
-    "discord.js": "^14.25.1",
-    "pino-abstract-transport": "^3.0.0"
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "bun run build.ts",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "release": "bun run build && bun publish --access public",
-    "tag": "git tag v$(node -p \"require('./package.json').version\") && git push origin v$(node -p \"require('./package.json').version\")"
+    "build": "rm -rf dist && bun build index.ts --outdir dist --target node --external discord.js --external pino-abstract-transport && tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware --type-check",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "prepublishOnly": "bun run format:check && bun run lint && bun run typecheck && bun test && bun run build",
+    "publish:npm": "bun publish --access public",
+    "release:patch": "npm version patch && bun publish --access public && git push --follow-tags && gh release create $(git describe --tags --abbrev=0) --generate-notes",
+    "release:minor": "npm version minor && bun publish --access public && git push --follow-tags && gh release create $(git describe --tags --abbrev=0) --generate-notes",
+    "release:major": "npm version major && bun publish --access public && git push --follow-tags && gh release create $(git describe --tags --abbrev=0) --generate-notes"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/zeing/pino-discord-transport.git"
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "latest",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "latest"
   },
-  "author": "zeing",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/zeing/pino-discord-transport/issues"
-  },
-  "homepage": "https://github.com/zeing/pino-discord-transport#readme"
+  "peerDependencies": {
+    "discord.js": ">=14",
+    "pino-abstract-transport": ">=3.0.0"
+  }
 }

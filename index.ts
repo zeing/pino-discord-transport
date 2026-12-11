@@ -1,10 +1,5 @@
 import build from "pino-abstract-transport";
-import {
-  WebhookClient,
-  EmbedBuilder,
-  AttachmentBuilder,
-  codeBlock,
-} from "discord.js";
+import { WebhookClient, EmbedBuilder, AttachmentBuilder, codeBlock } from "discord.js";
 import type { ColorResolvable } from "discord.js";
 
 const embedColors: Record<string, ColorResolvable> = {
@@ -26,7 +21,7 @@ const trim = (str: string, max: number) => {
   return str.length > max ? `${str.slice(0, max - 3)}...` : str;
 };
 
-async function discordTransport(options: {
+function discordTransport(options: {
   webhookURL: string;
   threadId?: string;
   excludeFields?: string[];
@@ -43,32 +38,23 @@ async function discordTransport(options: {
     for await (const message of source) {
       const { msg, err, time, level, ...rest } = message;
 
-      const fields = Object.entries(rest)
+      const fields = Object.entries(rest as Record<string, unknown>)
         .filter(([name]) => !options.excludeFields?.includes(name))
         .map(([name, value]) => ({
-          name: trim(
-            name.charAt(0).toUpperCase() + name.slice(1),
-            MAX_FIELD_NAME,
-          ),
+          name: trim(name.charAt(0).toUpperCase() + name.slice(1), MAX_FIELD_NAME),
           value: trim(String(value), MAX_FIELD_VALUE),
         }));
 
       const fieldsExceedingLimit = fields.length > MAX_FIELDS;
 
       const parsedTime =
-        typeof time === "number" || typeof time === "string"
-          ? new Date(time)
-          : null;
+        typeof time === "number" || typeof time === "string" ? new Date(time) : null;
 
       const embed = new EmbedBuilder()
         .setColor(embedColors[level]!)
         .setTitle(String(msg))
         .addFields(fieldsExceedingLimit ? fields.slice(0, MAX_FIELDS) : fields)
-        .setTimestamp(
-          parsedTime && !Number.isNaN(parsedTime.getTime())
-            ? parsedTime
-            : null,
-        );
+        .setTimestamp(parsedTime && !Number.isNaN(parsedTime.getTime()) ? parsedTime : null);
 
       if (fieldsExceedingLimit) {
         embed.setFooter({
