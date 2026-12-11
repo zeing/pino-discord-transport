@@ -1,59 +1,65 @@
 # @zeing/pino-discord-transport
 
 [![npm version](https://img.shields.io/npm/v/@zeing/pino-discord-transport.svg)](https://www.npmjs.com/package/@zeing/pino-discord-transport)
-![bun support](https://img.shields.io/badge/runtime-bun-black?logo=bun)
+![runtime support](https://img.shields.io/badge/runtime-Node.js%20%7C%20Bun-black)
 ![NPM Downloads](https://img.shields.io/npm/dm/@zeing/pino-discord-transport)
 
 > A Pino transport that sends logs directly to a Discord webhook.
-> Built with **Bun**.
 
-Lightweight alternative inspired by existing Discord transports — optimized for modern runtimes.
+Lightweight alternative inspired by existing Discord transports — ships as pre-built ESM with TypeScript declarations for Node.js and Bun.
 
 ## ✨ Features
 
-- 🚀 Fast and lightweight
+- 🚀 Fast and lightweight — uses native `fetch` (no `discord.js` required)
+- 📦 Pre-built ESM (`dist/index.js`) with bundled TypeScript types (`dist/index.d.ts`)
 - 🔌 Native Pino v7+ transport
 - 🧵 Supports Discord `threadId`
 - 🧹 Optional field exclusion
+- 📎 Automatically attaches long error stacks (`> 4000` chars) as `error.txt`
 
 ## 📦 Installation
 
-### Bun (recommended)
-
 ```bash
 bun add @zeing/pino-discord-transport
+# or
+npm install @zeing/pino-discord-transport
+# or
+pnpm add @zeing/pino-discord-transport
+# or
+yarn add @zeing/pino-discord-transport
 ```
 
-### npm
+### Peer Dependency
+
+Requires `pino` (`>=7.0.0`):
 
 ```bash
-npm install @zeing/pino-discord-transport
+npm install pino
 ```
 
 ## 🚀 Basic Usage
 
 ```ts
-import pino from 'pino'
+import pino from "pino";
 
 const logger = pino({
   transport: {
     targets: [
       {
-        level: 'warn',
-        target: '@zeing/pino-discord-transport',
+        level: "warn",
+        target: "@zeing/pino-discord-transport",
         options: {
-          webhookURL: 'YOUR_DISCORD_WEBHOOK_URL',
-          threadId: 'THREAD_ID', // optional
-          excludeFields: ['pid', 'hostname'], // optional
+          webhookURL: "YOUR_DISCORD_WEBHOOK_URL",
+          threadId: "THREAD_ID", // optional
+          excludeFields: ["pid", "hostname"], // optional
         },
       },
     ],
   },
-})
+});
 
-logger.warn('This will be sent to Discord')
-logger.error({ err, userId, ...},'This will be sent to Discord')
-
+logger.warn("This will be sent to Discord");
+logger.error({ err, userId }, "This will be sent to Discord");
 ```
 
 ## ⚙️ Options
@@ -96,24 +102,20 @@ threadId: "123456789012345678";
 
 Logs will be posted inside that thread.
 
-## 🟢 Bun Compatibility
-
-This package works natively with **Bun**.
-
-```bash
-bun run src/index.ts
-```
-
-No special configuration required.
-
 ## 🖥️ Compatibility
 
-- **Bun**: Native support (recommended)
-- **Node.js**: Works with Node.js 18+ (both ESM and CommonJS)
-- **npm / yarn / pnpm**: Can be installed via any major package manager
-- **Pino v7+**: Requires Pino version 7 or higher
+- **Module format**: ESM (`"type": "module"`, pre-built to `dist/index.js` with `dist/index.d.ts`)
+- **Node.js**: Node.js 18+
+- **Bun**: Bun v1.0+
+- **Pino**: v7+
 
-Tested with:
+## 🛠️ Development
 
-- Bun v1.0+
-- Node.js v18, v20
+```bash
+bun install
+bun run build       # Bundle ESM output to dist/ and emit .d.ts
+bun test            # Run tests
+bun run typecheck   # Type-check with tsc
+bun run lint        # Lint with oxlint
+bun run format      # Format with oxfmt
+```
